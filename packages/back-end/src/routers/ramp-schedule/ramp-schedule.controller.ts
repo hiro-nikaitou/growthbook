@@ -22,7 +22,6 @@ import {
 } from "back-end/src/services/rampSchedule";
 import { createSafeRolloutSnapshot } from "back-end/src/services/safeRolloutSnapshots";
 import { getDataSourceById } from "back-end/src/models/DataSourceModel";
-import { getFeature } from "back-end/src/models/FeatureModel";
 
 type CreateBody = Pick<
   RampScheduleInterface,
@@ -340,7 +339,9 @@ export const postRampScheduleAction = async (
         });
       }
       if (approvalPending && forceAdvance) {
-        const linkedFeature = await getFeature(context, schedule.entityId);
+        const linkedFeature = await context.models.features.getById(
+          schedule.entityId,
+        );
         if (
           !linkedFeature ||
           !context.permissions.canBypassApprovalChecks(linkedFeature)
@@ -577,7 +578,7 @@ export const postRampScheduleAction = async (
       }
 
       const feature = safeRollout.featureId
-        ? await getFeature(context, safeRollout.featureId)
+        ? await context.models.features.getById(safeRollout.featureId)
         : null;
 
       await createSafeRolloutSnapshot({

@@ -16,7 +16,6 @@ import {
   evaluateCurrentStep,
 } from "back-end/src/services/rampScheduleEvaluator";
 import { ConcurrentIncrementalRefreshError } from "back-end/src/util/errors";
-import { getFeature } from "back-end/src/models/FeatureModel";
 import { RampScheduleModel } from "back-end/src/models/RampScheduleModel";
 
 /**
@@ -118,7 +117,7 @@ export const advanceSingleRampSchedule = async (
       )?.activatingRevisionVersion;
       if (activatingVersion !== undefined && activatingVersion !== null) {
         const feature = current.entityId
-          ? await getFeature(context, current.entityId)
+          ? await context.models.features.getById(current.entityId)
           : undefined;
         if ((feature?.version ?? -1) >= activatingVersion) {
           await onActivatingRevisionPublished(context, current);
