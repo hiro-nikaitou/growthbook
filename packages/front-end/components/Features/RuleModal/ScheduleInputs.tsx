@@ -13,6 +13,10 @@ import type { RampSectionState } from "@/components/Features/RuleModal/RampSched
 interface Props {
   state: RampSectionState;
   setState: (s: RampSectionState) => void;
+  disabled?: boolean;
+  // Lock only the Start row (e.g. an already-running schedule whose end date can
+  // still be edited but whose start has already passed).
+  disableStart?: boolean;
 }
 
 /** Auto-generate a human-readable schedule name based on start/end dates. */
@@ -79,8 +83,14 @@ function formatOptionLabel(
   );
 }
 
-export default function ScheduleInputs({ state, setState }: Props) {
+export default function ScheduleInputs({
+  state,
+  setState,
+  disabled,
+  disableStart,
+}: Props) {
   const endTriggerValue = state.endScheduleAt ? "specific-time" : "never";
+  const startDisabled = disabled || disableStart;
 
   function patchState(patch: Partial<RampSectionState>) {
     setState({ ...state, ...patch });
@@ -92,7 +102,7 @@ export default function ScheduleInputs({ state, setState }: Props) {
     } else {
       const d = new Date();
       d.setSeconds(0, 0);
-      patchState({ startDate: d.toISOString().slice(0, 16) });
+      patchState({ startDate: d.toISOString() });
     }
   }
 
@@ -103,7 +113,7 @@ export default function ScheduleInputs({ state, setState }: Props) {
       const d = new Date();
       d.setSeconds(0, 0);
       patchState({
-        endScheduleAt: d.toISOString().slice(0, 16),
+        endScheduleAt: d.toISOString(),
       });
     }
   }
@@ -115,9 +125,9 @@ export default function ScheduleInputs({ state, setState }: Props) {
       </Heading>
 
       {/* Start row */}
-      <Flex align="center" gap="3" py="2">
-        <Box style={{ width: 48 }}>
-          <Text size="small" weight="medium" color="text-low">
+      <Flex align="center" gap="3" py="2" style={{ minHeight: 54 }}>
+        <Box style={{ width: 70 }}>
+          <Text as="label" weight="medium" mb="0">
             Start
           </Text>
         </Box>
@@ -125,6 +135,7 @@ export default function ScheduleInputs({ state, setState }: Props) {
           value={state.startDate ? "specific-time" : "immediately"}
           options={START_OPTIONS}
           onChange={handleStartChange}
+          disabled={startDisabled}
           containerClassName="mb-0"
           containerStyle={{ minHeight: 38, width: 150 }}
           useMultilineLabels
@@ -137,14 +148,15 @@ export default function ScheduleInputs({ state, setState }: Props) {
             precision="datetime"
             containerClassName="mb-0"
             scheduleEndDate={state.endScheduleAt || undefined}
+            disabled={startDisabled}
           />
         )}
       </Flex>
 
       {/* End row */}
-      <Flex align="center" gap="3" py="2">
-        <Box style={{ width: 48 }}>
-          <Text size="small" weight="medium" color="text-low">
+      <Flex align="center" gap="3" py="2" style={{ minHeight: 54 }}>
+        <Box style={{ width: 70 }}>
+          <Text as="label" weight="medium" mb="0">
             End
           </Text>
         </Box>
@@ -152,6 +164,7 @@ export default function ScheduleInputs({ state, setState }: Props) {
           value={endTriggerValue}
           options={END_OPTIONS}
           onChange={handleEndChange}
+          disabled={disabled}
           containerClassName="mb-0"
           containerStyle={{ minHeight: 38, width: 150 }}
           useMultilineLabels
@@ -169,6 +182,7 @@ export default function ScheduleInputs({ state, setState }: Props) {
             disableBefore={
               state.startDate ? new Date(state.startDate) : new Date()
             }
+            disabled={disabled}
           />
         )}
       </Flex>

@@ -17,6 +17,7 @@ import { DocLink } from "@/components/DocLink";
 import Code, { Language } from "@/components/SyntaxHighlighting/Code";
 import Tooltip from "@/components/Tooltip/Tooltip";
 import usePermissionsUtil from "@/hooks/usePermissionsUtils";
+import { useDemoDataSourceProject } from "@/hooks/useDemoDataSourceProject";
 import { useSearch } from "@/services/search";
 import Callout from "@/ui/Callout";
 import Text from "@/ui/Text";
@@ -87,7 +88,9 @@ const DimensionsPage: FC = () => {
   const { getOwnerDisplay } = useUser();
 
   const permissionsUtil = usePermissionsUtil();
-  const hasCreateDimensionPermission = permissionsUtil.canCreateDimension();
+  const { currentProjectIsDemo } = useDemoDataSourceProject();
+  const hasCreateDimensionPermission =
+    permissionsUtil.canCreateDimension() && !currentProjectIsDemo;
   const hasEditDimensionPermission = permissionsUtil.canUpdateDimension();
   const hasDeleteDimensionPermissions = permissionsUtil.canDeleteDimension();
   const orgCanCreateDimensions = hasFileConfig()
@@ -145,7 +148,9 @@ const DimensionsPage: FC = () => {
       <Box className="container-fluid pagecontents" p="3">
         <Flex align="center" gap="2" mb="3">
           <h1 style={{ margin: 0 }}>User Dimensions</h1>
-          <DocLink docSection="dimensions">View Documentation</DocLink>
+          <DocLink useRadix={false} docSection="dimensions">
+            View Documentation
+          </DocLink>
         </Flex>
         <Callout status="info">
           Dimensions are only available if you connect GrowthBook to a
@@ -224,7 +229,7 @@ const DimensionsPage: FC = () => {
                     {item.identifierTypes.join(", ")}
                   </TableCell>
                   <TableCell style={{ width: 30 }} className="text-right">
-                    <MoreMenu useRadix={true}>
+                    <MoreMenu>
                       <NextLink
                         className="dropdown-item"
                         href={`/datasources/${item.datasourceId}#${EAQ_ANCHOR_ID}`}
@@ -242,14 +247,20 @@ const DimensionsPage: FC = () => {
       </Flex>
       <Flex align="center" justify="between" mb="3" wrap="wrap" gap="3">
         <h1 style={{ margin: 0 }}>Unit Dimensions</h1>
-        {orgCanCreateDimensions && hasCreateDimensionPermission && (
-          <Button
-            onClick={() => {
-              setDimensionForm({});
-            }}
+        {orgCanCreateDimensions && (
+          <Tooltip
+            body="You don't have permission to add dimensions."
+            shouldDisplay={!hasCreateDimensionPermission}
           >
-            Add Unit Dimension
-          </Button>
+            <Button
+              disabled={!hasCreateDimensionPermission}
+              onClick={() => {
+                setDimensionForm({});
+              }}
+            >
+              Add Unit Dimension
+            </Button>
+          </Tooltip>
         )}
       </Flex>
       {dimensions.length > 0 && (
@@ -356,6 +367,7 @@ const DimensionsPage: FC = () => {
                         ) : null}
                         {hasDeleteDimensionPermissions ? (
                           <DeleteButton
+                            useRadix={false}
                             link={true}
                             className="tr-hover text-primary"
                             displayName={s.name}
@@ -391,7 +403,9 @@ const DimensionsPage: FC = () => {
         <Callout status="info">
           It looks like you have a <code>config.yml</code> file. Dimensions
           defined there will show up on this page.{" "}
-          <DocLink docSection="config_yml">View Documentation</DocLink>
+          <DocLink useRadix={false} docSection="config_yml">
+            View Documentation
+          </DocLink>
         </Callout>
       )}
     </Box>

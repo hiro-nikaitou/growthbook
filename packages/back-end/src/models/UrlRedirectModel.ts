@@ -119,6 +119,7 @@ export class UrlRedirectModel extends BaseClass<WriteOptions> {
         experiment,
         changes: { hasURLRedirects: true },
         bypassWebhooks: true,
+        bypassCustomHooks: true,
       });
     }
 
@@ -148,6 +149,7 @@ export class UrlRedirectModel extends BaseClass<WriteOptions> {
           experiment,
           changes: { hasURLRedirects: false },
           bypassWebhooks: true,
+          bypassCustomHooks: true,
         });
       }
     }
