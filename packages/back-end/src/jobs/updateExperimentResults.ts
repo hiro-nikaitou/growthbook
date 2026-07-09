@@ -132,6 +132,7 @@ const updateSingleExperiment = async (job: UpdateSingleExpJob) => {
       changes: {
         autoSnapshots: false,
       },
+      bypassCustomHooks: true,
     });
     return;
   }
@@ -242,6 +243,7 @@ const updateSingleExperiment = async (job: UpdateSingleExpJob) => {
         changes: {
           autoSnapshots: false,
         },
+        bypassCustomHooks: true,
       });
 
       await notifyAutoUpdate({ context, experiment, success: true });

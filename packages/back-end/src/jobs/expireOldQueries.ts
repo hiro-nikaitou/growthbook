@@ -326,6 +326,7 @@ async function reapStalledSnapshots() {
                 autoSnapshots: true,
               },
               bypassWebhooks: true,
+              bypassCustomHooks: true,
             });
           }
         } catch (e) {

@@ -91,6 +91,7 @@ const updateSingleExperimentStatus = async (
       context,
       experiment,
       changes: { nextScheduledStatusUpdate: null },
+      bypassCustomHooks: true,
     });
     return;
   }
@@ -124,6 +125,7 @@ const updateSingleExperimentStatus = async (
             context,
             experiment,
             changes: { nextScheduledStatusUpdate: null },
+            bypassCustomHooks: true,
           });
           return;
         }
@@ -151,6 +153,7 @@ const updateSingleExperimentStatus = async (
           context,
           experiment,
           changes: { nextScheduledStatusUpdate: null },
+          bypassCustomHooks: true,
         });
         return;
     }
@@ -185,6 +188,7 @@ const updateSingleExperimentStatus = async (
             ? { ...scheduled, failedAttempts: attempts }
             : null,
         },
+        bypassCustomHooks: true,
       });
     } catch (inner) {
       logger.error(
