@@ -174,6 +174,7 @@ describe("expireOldQueries stalled snapshot reaper", () => {
         autoSnapshots: true,
       },
       bypassWebhooks: true,
+      bypassCustomHooks: true,
     });
     expect(errorSnapshotIfStillRunning).toHaveBeenCalledWith(
       context,
