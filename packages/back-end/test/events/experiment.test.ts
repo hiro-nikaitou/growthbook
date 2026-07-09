@@ -844,6 +844,7 @@ describe("experiments events", () => {
     await notifyMultipleExposures({
       context: {
         org,
+        hasPremiumFeature: () => false,
         userId: "user-aabb",
         email: "user@email.com",
         userName: "User Name",
@@ -932,6 +933,7 @@ describe("experiments events", () => {
     await notifySrm({
       context: {
         org: { ...org, settings: { srmThreshold: 0.5 } },
+        hasPremiumFeature: () => false,
         userId: "user-aabb",
         email: "user@email.com",
         userName: "User Name",
@@ -1019,6 +1021,7 @@ describe("experiments events", () => {
     await notifyNoData({
       context: {
         org,
+        hasPremiumFeature: () => false,
         userId: "user-aabb",
         email: "user@email.com",
         userName: "User Name",
